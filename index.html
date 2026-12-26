@@ -55,7 +55,36 @@ main{padding-bottom:85px}
 <section id="tat2" class="page"><h2>TAT-2</h2><p>અહીં TAT-2 નું મટિરિયલ આવશે.</p></section>
 <section id="study" class="page"><h2>📚 અભ્યાસ સામગ્રી</h2><p>અભ્યાસ નોટ્સ અહીં ઉમેરવામાં આવશે.</p></section>
 <section id="quiz" class="page"><h2>📝 MCQ ટેસ્ટ</h2><p>પ્રશ્નબેંક અહીં ઉમેરવામાં આવશે.</p></section>
-<section id="chat" class="page"><h2>🤖 AI Chat</h2><p>AI backend જોડવાનું બાકી છે.</p></section>
+<section id="chat" class="page">
+  <h2>🤖 Gujarat Teacher AI Chat</h2>
+  <textarea id="question" placeholder="તમારો પ્રશ્ન લખો..." rows="4"></textarea>
+  <button onclick="askAI()">પ્રશ્ન મોકલો</button>
+  <p id="answer"></p>
+</section>
+
+<script>
+async function askAI() {
+  const question = document.getElementById("question").value;
+  const answer = document.getElementById("answer");
+  answer.innerText = "જવાબ આવી રહ્યો છે...";
+
+  try {
+    const res = await fetch(
+      "https://gujarat-teacher-ai-new.edupandya-ed3.workers.dev/chat",
+      {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({question})
+      }
+    );
+
+    const data = await res.json();
+    answer.innerText = data.reply || data.error || "જવાબ મળ્યો નથી.";
+  } catch (e) {
+    answer.innerText = "કનેક્શન સમસ્યા. ફરી પ્રયાસ કરો.";
+  }
+}
+</script></p></section>
 <section id="premium" class="page"><h2>💎 Premium</h2><p>માસિક ₹99 | વાર્ષિક ₹999</p><p>ચુકવણી વ્યવસ્થા હજી જોડવાની બાકી છે.</p></section>
 <button class="back" onclick="openPage('home')">← હોમ પર પાછા</button>
 </main>
