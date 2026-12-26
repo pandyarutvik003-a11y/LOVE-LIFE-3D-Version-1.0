@@ -1,38 +1,107 @@
-DOCTYPE html>
+
+<!DOCTYPE html>
 <html lang="gu">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gujarat Teacher AI</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#eef4fc;font-family:Arial,sans-serif;color:#18345c}
-header{background:#124b91;color:white;padding:25px 18px;border-radius:0 0 22px 22px}
-header h2{margin:0}
-header p{margin-bottom:0}
-main{padding:18px}
-h3{margin-top:24px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.card{background:white;padding:20px 12px;border-radius:15px;text-align:center;box-shadow:0 3px 12px #12335512;font-weight:bold}
-button{border:0;cursor:pointer}
-.card button{background:transparent;color:#164c91;font-size:16px;font-weight:bold}
+body{
+ margin:0;
+ background:#eef4fc;
+ color:#18345c;
+ font-family:Arial,sans-serif;
+}
+header{
+ background:#124b91;
+ color:white;
+ padding:22px 18px;
+}
+main{padding:18px 18px 100px}
+h2,h3{margin-top:15px}
+.grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+}
+.card{
+ background:white;
+ padding:20px 10px;
+ border-radius:14px;
+ text-align:center;
+ box-shadow:0 2px 8px #00000012;
+}
+button{
+ cursor:pointer;
+ border:0;
+ border-radius:9px;
+ padding:12px;
+ font-size:15px;
+ font-weight:bold;
+ color:#164c91;
+ background:white;
+}
+.card button{width:100%}
 .page{display:none}
 .page.active{display:block}
-.back{background:#164c91;color:white;padding:12px 18px;border-radius:10px;margin-top:15px}
-nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:14px}
-nav button{background:white;color:#164c91;font-weight:bold}
-main{padding-bottom:85px}
+.back{
+ background:#164c91;
+ color:white;
+ margin-top:20px;
+}
+nav{
+ position:fixed;
+ bottom:0;
+ left:0;
+ right:0;
+ background:white;
+ display:flex;
+ justify-content:space-around;
+ padding:12px 4px;
+ box-shadow:0 -2px 8px #00000015;
+}
+nav button{font-size:13px}
+.download{
+ display:inline-block;
+ background:#164c91;
+ color:white;
+ padding:14px;
+ border-radius:10px;
+ text-decoration:none;
+ margin-top:12px;
+}
+textarea{
+ width:100%;
+ padding:12px;
+ border:1px solid #aaa;
+ border-radius:10px;
+ font-size:16px;
+}
+#answer{
+ background:white;
+ padding:12px;
+ border-radius:10px;
+ white-space:pre-wrap;
+}
 </style>
 </head>
+
 <body>
+
 <header>
 <h2>📘 Gujarat Teacher AI</h2>
-<p>શિક્ષકો માટે એક સંપૂર્ણ શૈક્ષણિક પ્લેટફોર્મ</p>
+<p>શિક્ષકો માટે શૈક્ષણિક પ્લેટફોર્મ</p>
 </header>
+
 <main>
 
-</section><h3>નમસ્તે શિક્ષકમિત્રો! 👋</h3>
+<!-- HOME -->
+<section id="home" class="page active">
+<h3>નમસ્તે શિક્ષકમિત્રો! 👋</h3>
 <p>તમારી પરીક્ષાની તૈયારી અહીંથી શરૂ કરો.</p>
+
 <h3>પરીક્ષા પસંદ કરો</h3>
 <div class="grid">
 <div class="card"><button onclick="openPage('tet1')">TET-1</button></div>
@@ -40,6 +109,7 @@ main{padding-bottom:85px}
 <div class="card"><button onclick="openPage('tat1')">TAT-1</button></div>
 <div class="card"><button onclick="openPage('tat2')">TAT-2</button></div>
 </div>
+
 <h3>મુખ્ય સુવિધાઓ</h3>
 <div class="grid">
 <div class="card"><button onclick="openPage('study')">📚 અભ્યાસ સામગ્રી</button></div>
@@ -49,56 +119,132 @@ main{padding-bottom:85px}
 </div>
 </section>
 
-<section id="tet1" class="page"><h2>TET-1</h2><p>અહીં TET-1 નું મટિરિયલ આવશે.</p></section>
-<section id="tet2" class="page"><h2>TET-2</h2><p>અહીં TET-2 નું મટિરિયલ આવશે.</p></section>
-<section id="tat1" class="page"><h2>TAT-1</h2><p>અહીં TAT-1 નું મટિરિયલ આવશે.</p></section>
-<section id="tat2" class="page"><h2>TAT-2</h2><p>અહીં TAT-2 નું મટિરિયલ આવશે.</p></section>
-<section id="study" class="page"><h2>📚 અભ્યાસ સામગ્રી</h2><p>અભ્યાસ નોટ્સ અહીં ઉમેરવામાં આવશે.</p></section>
-<section id="quiz" class="page"><h2>📝 MCQ ટેસ્ટ</h2><p>પ્રશ્નબેંક અહીં ઉમેરવામાં આવશે.</p></section>
-<section id="chat" class="page">
-  <h2>🤖 Gujarat Teacher AI Chat</h2>
-  <textarea id="question" placeholder="તમારો પ્રશ્ન લખો..." rows="4"></textarea>
-  <button onclick="askAI()">પ્રશ્ન મોકલો</button>
-  <p id="answer"></p>
+<!-- STUDY MATERIAL -->
+<section id="study" class="page">
+<h2>📚 અભ્યાસ મટિરિયલ</h2>
+<p>Gujarat Teacher AI ગુજરાતી અભ્યાસ સામગ્રી</p>
+
+<a class="download"
+href="Gujarat_Teacher_AI_Study_Material_Gujarati.docx"
+download>
+📥 અભ્યાસ મટિરિયલ ડાઉનલોડ કરો
+</a>
 </section>
 
-<script>
-async function askAI() {
-  const question = document.getElementById("question").value;
-  const answer = document.getElementById("answer");
-  answer.innerText = "જવાબ આવી રહ્યો છે...";
+<!-- TET TAT -->
+<section id="tet1" class="page">
+<h2>TET-1</h2>
+<p>TET-1 નું અભ્યાસ મટિરિયલ અહીં ઉમેરવામાં આવશે.</p>
+</section>
 
-  try {
-    const res = await fetch(
-      "https://gujarat-teacher-ai-new.edupandya-ed3.workers.dev/chat",
-      {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({question})
-      }
-    );
+<section id="tet2" class="page">
+<h2>TET-2</h2>
+<p>TET-2 નું અભ્યાસ મટિરિયલ અહીં ઉમેરવામાં આવશે.</p>
+</section>
 
-    const data = await res.json();
-    answer.innerText = data.reply || data.error || "જવાબ મળ્યો નથી.";
-  } catch (e) {
-    answer.innerText = "કનેક્શન સમસ્યા. ફરી પ્રયાસ કરો.";
-  }
-}
-</script></p></section>
-<section id="premium" class="page"><h2>💎 Premium</h2><p>માસિક ₹99 | વાર્ષિક ₹999</p><p>ચુકવણી વ્યવસ્થા હજી જોડવાની બાકી છે.</p></section>
-<button class="back" onclick="openPage('home')">← હોમ પર પાછા</button>
+<section id="tat1" class="page">
+<h2>TAT-1</h2>
+<p>TAT-1 નું અભ્યાસ મટિરિયલ અહીં ઉમેરવામાં આવશે.</p>
+</section>
+
+<section id="tat2" class="page">
+<h2>TAT-2</h2>
+<p>TAT-2 નું અભ્યાસ મટિરિયલ અહીં ઉમેરવામાં આવશે.</p>
+</section>
+
+<!-- MCQ -->
+<section id="quiz" class="page">
+<h2>📝 MCQ ટેસ્ટ</h2>
+<p>પ્રશ્નબેંક અને મોક ટેસ્ટ ઉમેરવાનું બાકી છે.</p>
+</section>
+
+<!-- AI CHAT -->
+<section id="chat" class="page">
+<h2>🤖 Gujarat Teacher AI Chat</h2>
+
+<textarea id="question" rows="4"
+placeholder="તમારો પ્રશ્ન અહીં લખો..."></textarea>
+
+<br><br>
+<button onclick="askAI()" style="background:#164c91;color:white">
+પ્રશ્ન મોકલો
+</button>
+
+<p id="answer"></p>
+</section>
+
+<!-- PREMIUM -->
+<section id="premium" class="page">
+<h2>💎 Premium</h2>
+<p>માસિક: ₹99</p>
+<p>વાર્ષિક: ₹999</p>
+<p>ચુકવણી વ્યવસ્થા હજી જોડવાની બાકી છે.</p>
+</section>
+
+<button id="backButton" class="back"
+onclick="openPage('home')" hidden>
+← હોમ પર પાછા
+</button>
+
 </main>
+
 <nav>
 <button onclick="openPage('home')">🏠 હોમ</button>
-<button onclick="openPage('material')">📚 અભ્યાસ સામગ્રી</button>
-<button onclick="openPage('chat')">🤖 AI</button>
+<button onclick="openPage('study')">📚 અભ્યાસ</button>
+<button onclick="openPage('chat')">🤖 AI Chat</button>
 </nav>
+
 <script>
 function openPage(id){
-document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-document.getElementById(id).classList.add('active');
-window.scrollTo(0,0);
+ const page=document.getElementById(id);
+ if(!page)return;
+
+ document.querySelectorAll('.page').forEach(function(p){
+  p.classList.remove('active');
+ });
+
+ page.classList.add('active');
+
+ document.getElementById('backButton').hidden=(id==='home');
+
+ window.scrollTo(0,0);
+}
+
+async function askAI(){
+ const question=document.getElementById('question').value.trim();
+ const answer=document.getElementById('answer');
+
+ if(!question){
+  answer.innerText='કૃપા કરીને પ્રશ્ન લખો.';
+  return;
+ }
+
+ answer.innerText='જવાબ આવી રહ્યો છે...';
+
+ try{
+  const response=await fetch(
+   'https://gujarat-teacher-ai-new.edupandya-ed3.workers.dev/chat',
+   {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({question:question})
+   }
+  );
+
+  const data=await response.json();
+
+  if(!response.ok){
+   answer.innerText=data.error||'સર્વર સમસ્યા આવી છે.';
+   return;
+  }
+
+  answer.innerText=data.reply||'જવાબ મળ્યો નથી.';
+
+ }catch(error){
+  answer.innerText='કનેક્શન સમસ્યા. ફરી પ્રયાસ કરો.';
+ }
 }
 </script>
+
 </body>
 </html>
