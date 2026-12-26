@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gujarat Teacher AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef4fc;font-family:Arial,sans-serif;color:#18345c}
+header{background:#124b91;color:white;padding:25px 18px;border-radius:0 0 22px 22px}
+header h2{margin:0}
+header p{margin-bottom:0}
+main{padding:18px}
+h3{margin-top:24px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:white;padding:20px 12px;border-radius:15px;text-align:center;box-shadow:0 3px 12px #12335512;font-weight:bold}
+button{border:0;cursor:pointer}
+.card button{background:transparent;color:#164c91;font-size:16px;font-weight:bold}
+.page{display:none}
+.page.active{display:block}
+.back{background:#164c91;color:white;padding:12px 18px;border-radius:10px;margin-top:15px}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:14px}
+nav button{background:white;color:#164c91;font-weight:bold}
+main{padding-bottom:85px}
+</style>
+</head>
+<body>
+<header>
+<h2>📘 Gujarat Teacher AI</h2>
+<p>શિક્ષકો માટે એક સંપૂર્ણ શૈક્ષણિક પ્લેટફોર્મ</p>
+</header>
+<main>
+<section id="home" class="page active">
+<h3>નમસ્તે શિક્ષકમિત્રો! 👋</h3>
+<p>તમારી પરીક્ષાની તૈયારી અહીંથી શરૂ કરો.</p>
+<h3>પરીક્ષા પસંદ કરો</h3>
+<div class="grid">
+<div class="card"><button onclick="openPage('tet1')">TET-1</button></div>
+<div class="card"><button onclick="openPage('tet2')">TET-2</button></div>
+<div class="card"><button onclick="openPage('tat1')">TAT-1</button></div>
+<div class="card"><button onclick="openPage('tat2')">TAT-2</button></div>
+</div>
+<h3>મુખ્ય સુવિધાઓ</h3>
+<div class="grid">
+<div class="card"><button onclick="openPage('study')">📚 અભ્યાસ સામગ્રી</button></div>
+<div class="card"><button onclick="openPage('quiz')">📝 MCQ ટેસ્ટ</button></div>
+<div class="card"><button onclick="openPage('chat')">🤖 AI Chat</button></div>
+<div class="card"><button onclick="openPage('premium')">💎 Premium</button></div>
+</div>
+</section>
+
+<section id="tet1" class="page"><h2>TET-1</h2><p>અહીં TET-1 નું મટિરિયલ આવશે.</p></section>
+<section id="tet2" class="page"><h2>TET-2</h2><p>અહીં TET-2 નું મટિરિયલ આવશે.</p></section>
+<section id="tat1" class="page"><h2>TAT-1</h2><p>અહીં TAT-1 નું મટિરિયલ આવશે.</p></section>
+<section id="tat2" class="page"><h2>TAT-2</h2><p>અહીં TAT-2 નું મટિરિયલ આવશે.</p></section>
+<section id="study" class="page"><h2>📚 અભ્યાસ સામગ્રી</h2><p>અભ્યાસ નોટ્સ અહીં ઉમેરવામાં આવશે.</p></section>
+<section id="quiz" class="page"><h2>📝 MCQ ટેસ્ટ</h2><p>પ્રશ્નબેંક અહીં ઉમેરવામાં આવશે.</p></section>
+<section id="chat" class="page"><h2>🤖 AI Chat</h2><p>AI backend જોડવાનું બાકી છે.</p></section>
+<section id="premium" class="page"><h2>💎 Premium</h2><p>માસિક ₹99 | વાર્ષિક ₹999</p><p>ચુકવણી વ્યવસ્થા હજી જોડવાની બાકી છે.</p></section>
+<button class="back" onclick="openPage('home')">← હોમ પર પાછા</button>
+</main>
+<nav>
+<button onclick="openPage('home')">🏠 હોમ</button>
+<button onclick="openPage('study')">📚 અભ્યાસ</button>
+<button onclick="openPage('chat')">🤖 AI</button>
+</nav>
+<script>
+function openPage(id){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
