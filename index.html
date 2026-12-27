@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fallen Angel Paradise — Moonlit Hearts</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b19;color:#fff;font-family:Georgia,serif}
+#stage{width:100vw;height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse,#28254e,#080b19 72%)}
+canvas{width:min(100vw,177.7778vh);height:min(56.25vw,100vh);display:block;border:1px solid #9a83c8;box-shadow:0 0 45px #9273cf66}
+#help{position:fixed;bottom:9px;left:50%;transform:translateX(-50%);padding:7px 14px;border-radius:18px;background:#080a18dd;border:1px solid #ffffff35;color:#e8e0ff;font:12px Arial;text-align:center;white-space:nowrap}
+#overlay{position:fixed;inset:0;display:grid;place-items:center;background:#050613e8;z-index:4}
+.panel{width:min(650px,92vw);padding:30px;text-align:center;border:1px solid #e4c995;border-radius:22px;background:linear-gradient(145deg,#29264e,#101426);box-shadow:0 0 65px #9476ce77}
+h1{margin:0 0 12px;color:#f5d99d;font-size:clamp(28px,5vw,48px);text-shadow:0 0 18px #e7bd72}
+.panel p{font:15px/1.6 Arial;color:#e6e0f5}
+button{cursor:pointer;border:1px solid #f2d49b;border-radius:24px;padding:12px 24px;background:linear-gradient(90deg,#8058b8,#c58cba);color:white;font-weight:bold;font-size:15px;margin:5px}
+button:hover{filter:brightness(1.18)}
+#dialog{position:fixed;left:50%;bottom:7%;transform:translateX(-50%);width:min(900px,92vw);padding:22px 26px;background:linear-gradient(120deg,#17172fef,#39264eef);border:1px solid #f1d49b;border-radius:18px;box-shadow:0 0 35px #b38ce766;z-index:3;display:none}
+#dialog strong{color:#f6dba7;font-size:22px}#dialog p{font:17px/1.5 Arial;color:#fff;margin:9px 0 14px}
+#choices{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:650px){#help{font-size:10px;white-space:normal;width:95%;bottom:4px}.panel{padding:22px}#dialog{bottom:10%;padding:15px}#dialog p{font-size:14px}}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="game" width="1920" height="1080"></canvas></div>
+<div id="help">Move: WASD / Arrows · Attack: SPACE · Magic: J · Talk: E · Close dialogue: ENTER</div>
+<div id="overlay"><div class="panel"><h1>FALLEN ANGEL<br>PARADISE</h1><p><b>Moonlit Hearts — Fantasy Adventure</b></p><p>Explore the Moonlit Vale, battle shadow sentinels, and build warm friendships through story choices. Your choices unlock character scenes and keepsakes.</p><p><b>Controls:</b> WASD / arrows to move · SPACE to attack · J for magic · E to talk</p><button id="start">BEGIN ADVENTURE</button></div></div>
+<div id="dialog"><strong id="speaker"></strong><p id="line"></p><div id="choices"></div></div>
+<script>
+(()=> {
+const c=document.getElementById('game'),ctx=c.getContext('2d'),overlay=document.getElementById('overlay');
+const dialog=document.getElementById('dialog'),speaker=document.getElementById('speaker'),line=document.getElementById('line'),choices=document.getElementById('choices');
+const W=1920,H=1080,keys={};let started=false,dialogOpen=false,scene='explore',message='Find the Moon Shrine and meet Lyra.',msgTimer=360,quest=0,score=0;
+const player={x:420,y:700,hp:100,mana:100,dir:1,step:0,attack:0,magic:0,inv:0};
+let enemies=[],particles=[],stars=[];
+const bond={lyra:0,kael:0};let talkedLyra=false,talkedKael=false,shrineDone=false;
+const rand=(a,b)=>a+Math.random()*(b-a);
+for(let i=0;i<100;i++)stars.push({x:rand(0,W),y:rand(0,650),r:rand(1,3),a:rand(.2,.8)});
+function say(t){message=t;msgTimer=260}
+function rect(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=3;ctx.stroke()}}
+function background(){
+ let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#151b3d');g.addColorStop(.58,'#33345d');g.addColorStop(1,'#172a3a');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ // moon halo
+ let halo=ctx.createRadialGradient(1450,190,5,1450,190,220);halo.addColorStop(0,'#fff4d9');halo.addColorStop(.5,'#d7ccff99');halo.addColorStop(1,'#d7ccff00');ctx.fillStyle=halo;ctx.beginPath();ctx.arc(1450,190,220,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#fff0d2';ctx.beginPath();ctx.arc(1450,190,77,0,Math.PI*2);ctx.fill();
+ // mountains
+ ctx.fillStyle='#252b50';ctx.beginPath();ctx.moveTo(0,620);ctx.lineTo(230,420);ctx.lineTo(430,590);ctx.lineTo(700,365);ctx.lineTo(970,600);ctx.lineTo(1250,410);ctx.lineTo(1510,610);ctx.lineTo(1740,430);ctx.lineTo(1920,570);ctx.lineTo(1920,H);ctx.lineTo(0,H);ctx.fill();
+ // forest hills
+ ctx.fillStyle='#25424c';ctx.beginPath();ctx.moveTo(0,690);ctx.bezierCurveTo(430,570,740,780,1100,660);ctx.bezierCurveTo(1480,560,1690,730,1920,630);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+ let gg=ctx.createLinearGradient(0,690,0,H);gg.addColorStop(0,'#31534d');gg.addColorStop(1,'#152c35');ctx.fillStyle=gg;ctx.fillRect(0,740,W,340);
+ // path
+ ctx.fillStyle='#76634e';ctx.beginPath();ctx.moveTo(600,1080);ctx.quadraticCurveTo(760,810,1010,760);ctx.quadraticCurveTo(1300,700,1480,1080);ctx.fill();
+ // trees
+ for(let x=35;x<W;x+=155){let y=rand(550,740);ctx.fillStyle='#182d39';ctx.fillRect(x+34,y+90,25,110);ctx.fillStyle='#1c3b43';ctx.beginPath();ctx.moveTo(x,y+130);ctx.lineTo(x+48,y-35);ctx.lineTo(x+100,y+130);ctx.fill();ctx.fillStyle='#2a5651';ctx.beginPath();ctx.moveTo(x+5,y+70);ctx.lineTo(x+48,y-80);ctx.lineTo(x+92,y+70);ctx.fill();}
+ stars.forEach(s=>{ctx.globalAlpha=s.a*(.7+.3*Math.sin(Date.now()/700+s.x));ctx.fillStyle='#fff2c9';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();});ctx.globalAlpha=1;
+ // shrine
+ ctx.save();ctx.shadowColor='#bba5ff';ctx.shadowBlur=40;ctx.strokeStyle='#d8c9ff';ctx.lineWidth=12;ctx.beginPath();ctx.arc(1450,720,88,Math.PI,0);ctx.moveTo(1362,720);ctx.lineTo(1362,830);ctx.moveTo(1538,720);ctx.lineTo(1538,830);ctx.stroke();ctx.fillStyle='#d8c9ff';ctx.beginPath();ctx.arc(1450,720,20,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+function drawPerson(x,y,kind,name){
+ ctx.save();ctx.translate(x,y);
+ // soft shadow
+ ctx.fillStyle='#080b16aa';ctx.beginPath();ctx.ellipse(0,8,58,17,0,0,Math.PI*2);ctx.fill();
+ if(kind==='player'){
+  // cape
+  ctx.fillStyle='#493a75';ctx.beginPath();ctx.moveTo(-28,-90);ctx.lineTo(-53,-12);ctx.lineTo(30,-12);ctx.lineTo(25,-90);ctx.fill();
+  ctx.fillStyle='#e9e4ff';ctx.beginPath();ctx.moveTo(-23,-86);ctx.lineTo(0,-105);ctx.lineTo(26,-86);ctx.lineTo(22,-15);ctx.lineTo(-22,-15);ctx.fill();
+  ctx.fillStyle='#d8b58e';ctx.beginPath();ctx.arc(0,-125,28,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#3a315d';ctx.beginPath();ctx.moveTo(-29,-130);ctx.quadraticCurveTo(-20,-174,10,-157);ctx.quadraticCurveTo(38,-151,28,-116);ctx.lineTo(12,-130);ctx.lineTo(-5,-119);ctx.fill();
+  ctx.fillStyle='#30274d';ctx.fillRect(-18,-12,15,42);ctx.fillRect(7,-12,15,42);
+ } else if(kind==='lyra'){
+  // wings
+  ctx.fillStyle='#f4eaff';ctx.beginPath();ctx.ellipse(-48,-75,34,70,-.6,0,Math.PI*2);ctx.ellipse(48,-75,34,70,.6,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#8f73bf';ctx.beginPath();ctx.moveTo(-28,-90);ctx.lineTo(-42,-5);ctx.lineTo(42,-5);ctx.lineTo(28,-90);ctx.fill();
+  ctx.fillStyle='#f0d5bd';ctx.beginPath();ctx.arc(0,-125,28,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#e8d9ff';ctx.beginPath();ctx.moveTo(-30,-130);ctx.quadraticCurveTo(-25,-180,5,-158);ctx.quadraticCurveTo(35,-166,30,-116);ctx.lineTo(15,-132);ctx.lineTo(-8,-119);ctx.fill();
+  ctx.fillStyle='#b7eaff';ctx.fillRect(-17,-8,13,34);ctx.fillRect(5,-8,13,34);
+ } else if(kind==='kael'){
+  ctx.fillStyle='#44334f';ctx.beginPath();ctx.moveTo(-30,-90);ctx.lineTo(-38,-10);ctx.lineTo(38,-10);ctx.lineTo(28,-90);ctx.fill();
+  ctx.fillStyle='#d4b49e';ctx.beginPath();ctx.arc(0,-125,28,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#34243c';ctx.beginPath();ctx.moveTo(-30,-130);ctx.lineTo(-18,-165);ctx.lineTo(4,-153);ctx.lineTo(31,-163);ctx.lineTo(28,-115);ctx.lineTo(10,-132);ctx.fill();
+  ctx.fillStyle='#8d76aa';ctx.fillRect(-17,-8,13,34);ctx.fillRect(5,-8,13,34);
+ } else {
+  ctx.fillStyle='#38324e';ctx.beginPath();ctx.arc(0,-60,38,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d4c6ff';ctx.fillRect(-23,-45,46,18);
+ }
+ ctx.restore();
+ if(name){ctx.font='bold 24px Arial';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.fillText(name,x,y-195);ctx.shadowBlur=0;}
+}
+function ui(){
+ rect(28,25,410,125,18,'#090d20cc','#b9a2e0');ctx.fillStyle='#fff';ctx.font='bold 26px Arial';ctx.textAlign='left';ctx.fillText('MOONLIT VALE',52,63);
+ ctx.font='18px Arial';ctx.fillStyle='#e9dffb';ctx.fillText('HP',52,101);rect(98,82,250,20,9,'#352d48');rect(98,82,250*player.hp/100,20,9,'#d86e93');
+ ctx.fillStyle='#e9dffb';ctx.fillText('MP',52,133);rect(98,114,250,20,9,'#352d48');rect(98,114,250*player.mana/100,20,9,'#79a8e7');
+ rect(1490,28,400,112,16,'#090d20cc','#b9a2e0');ctx.fillStyle='#f5d99d';ctx.font='bold 24px Arial';ctx.fillText('BONDS & QUEST',1518,65);ctx.fillStyle='#fff';ctx.font='18px Arial';ctx.fillText('Lyra ♥ '+bond.lyra+'     Kael ♥ '+bond.kael,1518,100);
+ rect(28,930,650,100,16,'#090d20c9','#b9a2e0');ctx.fillStyle='#f8e7b9';ctx.font='bold 22px Arial';ctx.fillText('CURRENT QUEST',52,968);ctx.fillStyle='#fff';ctx.font='20px Arial';ctx.fillText(quest===0?'Meet Lyra near the Moon Shrine':quest===1?'Help Kael find the star crystal':quest===2?'Return to the Moon Shrine':'The Moonlit Promise — complete!',52,1005);
+ if(msgTimer>0){ctx.textAlign='center';ctx.font='bold 24px Arial';ctx.fillStyle='#fff2c9';ctx.shadowColor='#000';ctx.shadowBlur=7;ctx.fillText(message,960,900);ctx.shadowBlur=0;}
+}
+function openDialogue(who,text,opts){dialogOpen=true;dialog.style.display='block';speaker.textContent=who;line.textContent=text;choices.innerHTML='';opts.forEach(o=>{let b=document.createElement('button');b.textContent=o.label;b.onclick=()=>{o.fn();};choices.appendChild(b)});}
+function closeDialogue(){dialogOpen=false;dialog.style.display='none';}
+function talkLyra(){
+ if(!talkedLyra){
+  openDialogue('Lyra — Moon Guardian','You found the shrine! The valley feels less lonely with a kind traveller here. Will you help me restore its starlight?',[
+   {label:'“Of course. Let’s help together.”',fn:()=>{bond.lyra+=2;talkedLyra=true;quest=1;say('Lyra trusts you more. Quest updated!');closeDialogue();}},
+   {label:'“Tell me about this place.”',fn:()=>{bond.lyra+=1;say('Lyra shared the story of the Moonlit Vale.');talkedLyra=true;quest=1;closeDialogue();}}
+  ]);
+ }else{
+  openDialogue('Lyra','The moonflowers bloom brighter when people care for one another. I’m glad we met.',[
+   {label:'“I’m glad too.”',fn:()=>{bond.lyra++;say('Your bond with Lyra grew. ♥');closeDialogue();}},
+   {label:'“Let’s keep exploring.”',fn:()=>{say('Lyra wishes you luck on the path.');closeDialogue();}}
+  ]);
+ }
+}
+function talkKael(){
+ if(!talkedKael){
+  openDialogue('Kael — Wandering Knight','A star crystal is missing from the old path. I could use a companion. Shall we search for it?',[
+   {label:'“You can count on me.”',fn:()=>{bond.kael+=2;talkedKael=true;quest=2;say('Kael joins your quest. Find the shadow sentinel!');spawnEnemy();closeDialogue();}},
+   {label:'“Why is it important?”',fn:()=>{bond.kael++;talkedKael=true;quest=2;say('Kael explained the crystal protects the valley.');spawnEnemy();closeDialogue();}}
+  ]);
+ }else{
+  openDialogue('Kael','You make a reliable travelling companion. The road feels easier with a friend beside you.',[
+   {label:'“We make a good team.”',fn:()=>{bond.kael++;say('Your bond with Kael grew. ♥');closeDialogue();}},
+   {label:'“Ready for the next challenge?”',fn:()=>{say('Kael nods. Keep moving!');closeDialogue();}}
+  ]);
+ }
+}
+function spawnEnemy(){if(!enemies.length)enemies.push({x:1120,y:720,hp:70,max:70,flash:0});}
+function interact(){
+ if(Math.hypot(player.x-1450,player.y-720)<210){
+  if(!shrineDone){shrineDone=true;quest=3;player.hp=100;player.mana=100;say('The Moon Shrine shines again! Adventure complete.');}
+  else say('The Moon Shrine glows warmly.');
+ }else if(Math.hypot(player.x-760,player.y-610)<190)talkLyra();
+ else if(Math.hypot(player.x-960,player.y-720)<170)talkKael();
+ else say('Nothing nearby to interact with.');
+}
+function burst(x,y,color,n=18){for(let i=0;i<n;i++)particles.push({x,y,vx:rand(-5,5),vy:rand(-6,3),life:rand(25,55),color,r:rand(3,8)});}
+function attack(magic=false){
+ if(dialogOpen||scene!=='explore')return;
+ if(magic){if(player.mana<25){say('Not enough mana.');return;}player.mana-=25;player.magic=22;burst(player.x+player.dir*95,player.y-75,'#a9c9ff',30);}
+ else player.attack=14;
+ let hit=false;enemies.forEach(e=>{if(Math.abs(e.x-player.x)<190&&Math.abs(e.y-player.y)<140){e.hp-=magic?45:22;e.flash=12;hit=true;burst(e.x,e.y-80,magic?'#a9c9ff':'#f5d99d',16);}});
+ if(hit){say(magic?'A burst of moon magic hits!':'A clean light strike!');if(enemies.length&&enemies[0].hp<=0){enemies=[];score+=1;player.mana=Math.min(100,player.mana+20);quest=3;say('Shadow sentinel defeated! The star crystal is safe.');}}
+}
+function drawEnemy(e){ctx.save();ctx.translate(e.x,e.y);ctx.fillStyle='#080b16aa';ctx.beginPath();ctx.ellipse(0,7,58,16,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=e.flash>0?'#b9b5ff':'#25233e';ctx.beginPath();ctx.arc(0,-80,48,0,Math.PI*2);ctx.fill();ctx.fillRect(-40,-65,80,75);ctx.fillStyle='#e7b6ff';ctx.fillRect(-23,-91,12,7);ctx.fillRect(12,-91,12,7);ctx.restore();ctx.fillStyle='#fff';ctx.font='18px Arial';ctx.textAlign='center';ctx.fillText('Shadow Sentinel',e.x,e.y-150);rect(e.x-55,e.y-135,110,9,5,'#392b42');rect(e.x-55,e.y-135,110*Math.max(0,e.hp/e.max),9,5,'#bd75cb');}
+function loop(){
+ ctx.clearRect(0,0,W,H);background();
+ // interactable characters
+ drawPerson(760,610,'lyra','Lyra');drawPerson(960,720,'kael','Kael');drawPerson(player.x,player.y,'player','');
+ enemies.forEach(e=>drawEnemy(e));
+ // player aura and attacks
+ if(player.attack>0){ctx.strokeStyle='#ffe4a6';ctx.lineWidth=18;ctx.beginPath();ctx.arc(player.x+player.dir*65,player.y-80,75,-1.2,1.2);ctx.stroke();player.attack--;}
+ if(player.magic>0){ctx.strokeStyle='#9dcaff';ctx.lineWidth=15;ctx.beginPath();ctx.arc(player.x,player.y-75,105,0,Math.PI*2);ctx.stroke();player.magic--;}
+ particles=particles.filter(p=>p.life-->0);particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.08;ctx.globalAlpha=p.life/55;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();});ctx.globalAlpha=1;
+ ui();if(msgTimer>0)msgTimer--;
+ if(started&&!dialogOpen){
+  let dx=0,dy=0;if(keys.a||keys.ArrowLeft)dx--;if(keys.d||keys.ArrowRight)dx++;if(keys.w||keys.ArrowUp)dy--;if(keys.s||keys.ArrowDown)dy++;
+  if(dx||dy){let len=Math.hypot(dx,dy);player.x+=dx/len*5;player.y+=dy/len*5;player.dir=dx<0?-1:dx>0?1:player.dir;player.step+=.18;}
+  player.x=Math.max(80,Math.min(1840,player.x));player.y=Math.max(520,Math.min(980,player.y));
+  player.mana=Math.min(100,player.mana+.035);
+  enemies.forEach(e=>{if(Math.abs(e.x-player.x)<420){e.x+=Math.sign(player.x-e.x)*1.25;if(Math.abs(e.x-player.x)<80&&player.inv<=0){player.hp=Math.max(0,player.hp-0.18);player.inv=30;}}});
+  if(player.inv>0)player.inv--;
+  if(player.hp<=0){player.hp=100;say('The shrine restores your strength. Try another approach.');player.x=420;player.y=700;enemies=[];}
+ }
+ requestAnimationFrame(loop);
+}
+document.getElementById('start').onclick=()=>{started=true;overlay.style.display='none';say('Welcome to the Moonlit Vale. Find Lyra near the shrine.');};
+window.addEventListener('keydown',e=>{let k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=true;if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();if(!started)return;if(k==='e'&&!dialogOpen)interact();if(k===' '&&!dialogOpen)attack(false);if(k==='j'&&!dialogOpen)attack(true);if(k==='Enter'&&dialogOpen)closeDialogue();});
+window.addEventListener('keyup',e=>{let k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false;});
+loop();
+})();
+</script>
+</body>
+</html>
