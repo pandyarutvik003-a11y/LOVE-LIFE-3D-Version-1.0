@@ -119,3 +119,189 @@ animate();$('loading').style.display='none';
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script>
 </body></html>
+
+Btn").disabled=true;
+ document.getElementById("message").textContent="🏏 Ball is coming!";
+ let ball=document.getElementById("ball");
+ ball.style.left="49%";
+ ball.style.top="75%";
+
+ clearTimeout(match.ballTimer);
+ match.ballTimer=setTimeout(()=>{
+  if(!match.waiting)return;
+  match.waiting=false;
+  match.balls++;
+  match.lastResult="DOT BALL";
+  document.getElementById("message").textContent="Dot Ball!";
+  document.getElementById("bowlBtn").disabled=false;
+  document.getElementById("shotBtn").disabled=true;
+  updateScore();
+ },2500);
+
+ document.getElementById("shotBtn").disabled=false;
+}
+
+function playShot(){
+ if(!match.waiting)return;
+ match.waiting=false;
+ clearTimeout(match.ballTimer);
+
+ let timing=Math.random();
+ let result;
+ let points=0;
+
+ if(timing<0.12){
+  result="OUT! WICKET ❌";
+  match.wickets++;
+ }else if(timing<0.30){
+  result="SIX! 🚀";
+  points=6;
+ }else if(timing<0.48){
+  result="FOUR! 🔥";
+  points=4;
+ }else if(timing<0.70){
+  result="TWO RUNS!";
+  points=2;
+ }else if(timing<0.88){
+  result="ONE RUN!";
+  points=1;
+ }else{
+  result="DOT BALL!";
+ }
+
+ match.runs+=points;
+ match.balls++;
+ match.lastResult=result;
+
+ document.getElementById("message").textContent=result;
+ document.getElementById("bowlBtn").disabled=false;
+ document.getElementById("shotBtn").disabled=true;
+ updateScore();
+
+ if(match.balls>=120 || match.wickets>=10){
+  setTimeout(endMatch,700);
+ }
+}
+
+function updateScore(){
+ document.getElementById("runs").textContent=match.runs;
+ document.getElementById("wickets").textContent=match.wickets;
+ document.getElementById("overs").textContent=
+ Math.floor(match.balls/6)+"."+(match.balls%6);
+ document.getElementById("ballInfo").textContent=
+ "Ball: "+match.balls+" / 120";
+}
+
+function endMatch(){
+ if(document.getElementById("match").classList.contains("hidden"))return;
+ clearTimeout(match.ballTimer);
+ match.waiting=false;
+ player.runs+=match.runs;
+ player.matches++;
+ save();
+
+ hideAll();
+ document.getElementById("result").classList.remove("hidden");
+ document.getElementById("resultText").textContent=
+ player.name+" scored "+match.runs+" runs!";
+ document.getElementById("resultScore").textContent=
+ "Wickets: "+match.wickets+" | Overs: "+
+ Math.floor(match.balls/6)+"."+(match.balls%6);
+}
+
+function continueCareer(){
+ if(player.age<25)player.age++;
+ player.level=levelForAge(player.age);
+ save();
+ showCareer();
+}
+
+function showCareerDetails(){
+ hideAll();
+ document.getElementById("details").classList.remove("hidden");
+ document.getElementById("record").innerHTML=
+ "Player: "+player.name+
+ "<br>Age: "+player.age+
+ "<br>Role: "+player.role+
+ "<br>Level: "+player.level+
+ "<br>Total Runs: "+player.runs+
+ "<br>Matches: "+player.matches+
+ "<br>IPL: "+(player.age>=18?"Eligible":"Locked");
+}
+
+function showCareer(){
+ hideAll();
+ document.getElementById("career").classList.remove("hidden");
+ player.level=levelForAge(player.age);
+ document.getElementById("welcome").textContent="Welcome, "+player.name+"!";
+ document.getElementById("age").textContent=player.age;
+ document.getElementById("level").textContent=player.level;
+ document.getElementById("showRole").textContent=player.role;
+ document.getElementById("careerProgress").style.width=
+ Math.min(100,player.age/25*100)+"%";
+ document.getElementById("careerMessage").textContent=
+ player.age>=18?"🔥 IPL AUCTION ELIGIBILITY UNLOCKED!":"Keep practicing!";
+}
+
+function showCareer(){
+ hideAll();
+ document.getElementById("career").classList.remove("hidden");
+ player.level=levelForAge(player.age);
+ document.getElementById("welcome").textContent="Welcome, "+player.name+"!";
+ document.getElementById("age").textContent=player.age;
+ document.getElementById("level").textContent=player.level;
+ document.getElementById("showRole").textContent=player.role;
+ document.getElementById("careerProgress").style.width=
+ Math.min(100,player.age/25*100)+"%";
+ document.getElementById("careerMessage").textContent=
+ player.age>=18?"🔥 IPL AUCTION ELIGIBILITY UNLOCKED!":"Keep practicing!";
+}
+
+function showCareer(){
+ hideAll();
+ document.getElementById("career").classList.remove("hidden");
+ player.level=levelForAge(player.age);
+ document.getElementById("welcome").textContent="Welcome, "+player.name+"!";
+ document.getElementById("age").textContent=player.age;
+ document.getElementById("level").textContent=player.level;
+ document.getElementById("showRole").textContent=player.role;
+ document.getElementById("careerProgress").style.width=
+ Math.min(100,player.age/25*100)+"%";
+ document.getElementById("careerMessage").textContent=
+ player.age>=18?"🔥 IPL AUCTION ELIGIBILITY UNLOCKED!":"Keep practicing!";
+}
+
+function showCareerDetails(){
+ hideAll();
+ document.getElementById("details").classList.remove("hidden");
+ document.getElementById("record").innerHTML=
+ "Player: "+player.name+
+ "<br>Age: "+player.age+
+ "<br>Role: "+player.role+
+ "<br>Level: "+player.level+
+ "<br>Total Runs: "+player.runs+
+ "<br>Matches: "+player.matches+
+ "<br>IPL: "+(player.age>=18?"Eligible":"Locked");
+}
+
+function hideAll(){
+ ["setup","career","match","details","result"].forEach(id=>{
+  document.getElementById(id).classList.add("hidden");
+ });
+}
+
+function backCareer(){showCareer();}
+
+function resetGame(){
+ if(confirm("Are you sure? All career data will be deleted.")){
+  localStorage.removeItem("rcc_player");
+  location.reload();
+ }
+}
+
+document.querySelector(".secondary").onclick=showCareerDetails;
+load();
+</script>
+</body>
+ </html>
+  
