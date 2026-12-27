@@ -1,1 +1,0 @@
-# gujarat-teacher-ai-new
