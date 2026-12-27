@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>REAL CRICKET CAREER — 3D</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07131c;color:#fff;font-family:system-ui,Arial;touch-action:manipulation}
+#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:12px}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.pill{background:#061923d9;border:1px solid #8be4ce66;border-radius:13px;padding:8px 11px;backdrop-filter:blur(6px);font-weight:700;text-shadow:0 1px 3px #000}.brand{font-size:clamp(13px,3vw,18px);color:#7fffd4}.small{font-size:12px;color:#d4e8ee;font-weight:500}
+#message{align-self:center;text-align:center;font-size:clamp(19px,5vw,30px);font-weight:900;text-shadow:0 2px 8px #000;min-height:38px}
+.bottom{display:flex;flex-direction:column;gap:9px;align-items:center}.controls{display:flex;gap:8px;width:min(540px,100%);pointer-events:auto}.controls button,.action{flex:1;border:1px solid #b7ffe0;border-radius:14px;padding:13px 7px;background:linear-gradient(180deg,#21b98c,#087a62);color:white;font-weight:900;font-size:clamp(13px,3.5vw,17px);box-shadow:0 4px 0 #064b40;cursor:pointer}.controls button:active,.action:active{transform:translateY(2px);box-shadow:0 2px 0 #064b40}.controls button:disabled{opacity:.4}.hint{font-size:11px;text-align:center;background:#071923c9;border-radius:10px;padding:6px 10px;color:#d8f4e9}
+#overlay{position:fixed;inset:0;background:linear-gradient(145deg,#071b2bdf,#082e29eF);display:flex;align-items:center;justify-content:center;padding:22px;z-index:5}
+.card{width:min(480px,100%);background:#102c3b;border:1px solid #5bd4ae;border-radius:22px;padding:22px;box-shadow:0 18px 50px #0009}
+h1{margin:0 0 5px;font-size:clamp(26px,7vw,38px);color:#73f0c6}.sub{color:#c3e3e2;margin:0 0 18px}.card label{display:block;margin:12px 0 6px;color:#cfe9e6}.card input,.card select{width:100%;padding:12px;border-radius:10px;border:1px solid #4c7886;background:#081e2b;color:white;font-size:16px}.start{width:100%;margin-top:18px;padding:14px;border:0;border-radius:12px;background:#20c997;color:#05251d;font-size:18px;font-weight:900}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:#07131c;color:#fff;z-index:10}
+@media(min-width:800px){#hud{padding:20px}.bottom{padding-bottom:12px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="loading">Loading 3D cricket ground…</div>
+<div id="overlay"><div class="card" id="modeScreen">
+<h1>🏏 REAL CRICKET CAREER</h1><p class="sub">Choose your journey</p>
+<button class="start" id="careerMode">🏆 CAREER MODE</button>
+<p class="small">Start at age 5, train, play matches, grow through junior and domestic cricket, then enter the IPL auction.</p>
+</div>
+<div class="card" id="playerScreen" style="display:none">
+<h1>CREATE PLAYER</h1><p class="sub">Your career begins at age 5</p>
+<label>Player name</label><input id="playerName" maxlength="18" value="Aarav">
+<label>Choose player</label><select id="gender"><option>Boy</option><option>Girl</option></select>
+<label>Playing style</label><select id="role"><option>Batter</option><option>Bowler</option><option>All-rounder</option></select>
+<button class="start" id="start">START CAREER ▶</button>
+<p class="small">3D graphics are generated in your browser. Internet is required to load the 3D engine.</p>
+</div></div>
+<div id="auctionOverlay" style="display:none;position:fixed;inset:0;background:#06131af2;z-index:8;align-items:center;justify-content:center;padding:18px">
+<div class="card"><h1>🔨 IPL AUCTION</h1><p class="sub" id="auctionIntro">Your player is in the auction pool!</p>
+<div class="pill" style="margin:12px 0">Current bid: <b id="bidValue">₹20 lakh</b></div>
+<label>Select IPL team</label><select id="teamPick"><option>Chennai Super Kings</option><option>Mumbai Indians</option><option>Royal Challengers Bengaluru</option><option>Kolkata Knight Riders</option><option>Rajasthan Royals</option><option>Sunrisers Hyderabad</option><option>Delhi Capitals</option><option>Punjab Kings</option><option>Gujarat Titans</option><option>Lucknow Super Giants</option></select>
+<button class="start" id="raiseBid">RAISE MY BID + ₹20 LAKH</button>
+<button class="start" id="finishAuction" style="background:#f0bd59">FINISH AUCTION</button>
+<p class="small" id="auctionResult">Raise your bid to attract the team. The highest bid may sign you!</p>
+</div></div>
+<div id="hud" style="display:none">
+ <div class="top">
+  <div class="pill"><div class="brand">REAL CRICKET CAREER</div><div class="small" id="career">Age 5 • Street cricket</div></div>
+  <div class="pill" style="text-align:right"><div id="score">0/0</div><div class="small" id="over">Over 0.0</div></div>
+ </div>
+ <div id="message">Get ready!</div>
+ <div class="bottom">
+  <div class="hint" id="hint">Tap a shot as the ball reaches the batter. Timing matters!</div>
+  <div class="controls">
+   <button id="defend">🛡️ DEFEND</button><button id="drive">🏏 DRIVE</button><button id="loft">🚀 LOFT</button>
+  </div>
+  <div class="controls"><button class="action" id="next">NEXT BALL ▶</button><button class="action" id="grow">🎂 AGE +1</button></div>
+  <div class="controls"><button class="action" id="auctionBtn" disabled>🔒 IPL AUCTION (AGE 18)</button></div>
+ </div>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const mount=document.getElementById('game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x87c8ed);scene.fog=new THREE.Fog(0x87c8ed,48,115);
+const camera=new THREE.PerspectiveCamera(52,innerWidth/innerHeight,.1,200);camera.position.set(0,8,19);camera.lookAt(0,2,0);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x42613b,2.0));const sun=new THREE.DirectionalLight(0xffffff,2.3);sun.position.set(-10,18,9);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+function mat(color,rough=.8){return new THREE.MeshStandardMaterial({color,roughness:rough})}
+function box(parent,w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function sphere(parent,r,m,x,y,z){const o=new THREE.Mesh(new THREE.SphereGeometry(r,18,14),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
+const grass=mat(0x23834b),stripe=mat(0x2b9253),pitchMat=mat(0xc4a477),white=mat(0xf5f5e9),red=mat(0xc92832),skin=mat(0x9a5d3c),shirt=mat(0x1687c9),pants=mat(0x152f53),wood=mat(0xc58a42);
+box(scene,110,.3,110,grass,0,-.25,0);
+for(let i=-5;i<=5;i++)box(scene,9,.012,110,stripe,i*9,.0,0);
+const pitch=box(scene,4,.08,25,pitchMat,0,.0,0);pitch.position.y=.02;
+for(const z of [-10.2,10.2]){for(let x=-.35;x<=.35;x+=.35)box(scene,.07,.8,.07,white,x,.46,z);box(scene,.85,.06,.12,white,0,.84,z)}
+// Oval boundary and crowd stands
+for(let a=0;a<64;a++){const t=a/64*Math.PI*2;const x=Math.cos(t)*37,z=Math.sin(t)*37;const stand=box(scene,4,3,4,mat(a%2?0x315b70:0x29495e),x,1.2,z);stand.lookAt(0,0,0);
+ for(let row=0;row<3;row++)for(let k=0;k<4;k++)sphere(scene,.12,mat([0xf0c45d,0xd75b57,0x65b8a6,0xe8e9e6][(a+k+row)%4]),x+(Math.random()-.5)*2,2.3+row*.25,z+(Math.random()-.5)*2);
+}
+for(let x=-1;x<=1;x+=2){const pole=box(scene,.15,10,.15,mat(0x586a75),x*24,5,-1);const lamp=box(scene,3,.6,.5,white,x*24,10,-1)}
+// Player rig assembled from simple 3D body parts
+function makePlayer(x,z,isBatter=false,shirtColor=0x1687c9){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const jersey=mat(shirtColor),trouser=mat(0x172f4c),helmet=mat(isBatter?0x173b70:shirtColor);
+ sphere(g,.38,skin,0,2.25,0);sphere(g,.42,helmet,0,2.48,0);box(g,.78,.9,.38,jersey,0,1.42,0);
+ const l1=box(g,.23,.85,.25,trouser,-.22,.48,0),l2=box(g,.23,.85,.25,trouser,.22,.48,0);
+ const a1=box(g,.2,.78,.22,skin,-.55,1.45,0),a2=box(g,.2,.78,.22,skin,.55,1.45,0);
+ box(g,.32,.14,.48,mat(0xffffff),-.22,.05,.08);box(g,.32,.14,.48,mat(0xffffff),.22,.05,.08);
+ if(isBatter){const bat=box(g,.14,1.25,.2,wood,.65,1.08,-.08);bat.rotation.z=-.55;g.userData.bat=bat}
+ return g}
+const batter=makePlayer(-.9,7,true,0x1676c7);const bowler=makePlayer(.4,-8,false,0xd94b42);bowler.scale.set(.9,.9,.9);
+const ball=sphere(scene,.19,red,0,1.1,-8);const shadow=sphere(scene,.2,mat(0x173d29),0,.03,-8);shadow.scale.set(1,.08,1);
+const boundary=new THREE.Mesh(new THREE.TorusGeometry(36,.12,8,100),white);boundary.rotation.x=Math.PI/2;boundary.position.y=.06;scene.add(boundary);
+let age=5,runs=0,wickets=0,balls=0,matchRuns=0,matchWickets=0,careerName='Aarav',role='Batter',gender='Boy',phase='ready',ballT=0,ballStart=0,ballEnd=0,ballSpeed=2.4,shotTaken=false;
+const $=id=>document.getElementById(id);
+function stage(){return age<11?'Street cricket':age<16?'Junior academy':age<19?'District & state trials':age<23?'Domestic & IPL pathway':age<36?'International career':'Veteran & mentor'}
+function hud(){ $('score').textContent=matchRuns+'/'+matchWickets+'  •  Career '+runs+' runs';$('over').textContent='Over '+Math.floor(balls/6)+'.'+balls%6;$('career').textContent='Age '+age+' • '+stage();if(typeof updateAuctionButton==='function')updateAuctionButton(); }
+function say(t){$('message').textContent=t}
+function resetBall(){phase='ready';shotTaken=false;ball.position.set(0,1.15,-8);ball.visible=true;shadow.position.set(0,.04,-8);$('next').disabled=false;$('defend').disabled=$('drive').disabled=$('loft').disabled=false;say('Ready for the next ball?');}
+function bowl(){if(phase!=='ready')return;phase='bowling';ballT=0;ballStart=performance.now()/1000;ballSpeed=2.0+Math.random()*.7;bowler.rotation.x=-.15; say('Bowler running in…');$('next').disabled=true;$('defend').disabled=$('drive').disabled=$('loft').disabled=false;}
+function shot(type){if(phase!=='bowling'||shotTaken)return;shotTaken=true;const dist=Math.abs(ball.position.z-5.7);const timing=Math.max(0,1-dist/3.2);let val=0,msg='Dot ball';const r=Math.random();
+ if(type==='DEFEND'){if(r<.04+timing*.04){val=-1;msg='Bowled! WICKET!'}else if(r<.52){val=1;msg='Soft hands — quick single!'}else msg='Solid defence.'}
+ if(type==='DRIVE'){if(r<.05+(1-timing)*.15){val=-1;msg='Outside edge! WICKET!'}else if(timing>.55&&r<.72){val=4;msg='SUPERB DRIVE — FOUR!'}else if(r<.78){val=1;msg='Good placement — one run.'}else msg='Beaten! Dot ball.'}
+ if(type==='LOFT'){if(r<.14+(1-timing)*.22){val=-1;msg='Caught on the boundary! WICKET!'}else if(timing>.72&&r<.7){val=6;msg='MASSIVE SIX!'}else if(r<.65){val=4;msg='Over the infield — FOUR!'}else{val=1;msg='Safe single.'}}
+ if(val<0){matchWickets++;wickets++;}else{matchRuns+=val;runs+=val;}balls++;hud();say(msg);phase='result';ball.userData.flight={t:0,duration:1.1,kind:val===6?'six':val===4?'four':val<0?'out':'normal'};$('next').disabled=false;
+}
+$('defend').onclick=()=>shot('DEFEND');$('drive').onclick=()=>shot('DRIVE');$('loft').onclick=()=>shot('LOFT');$('next').onclick=()=>{if(phase==='result'||phase==='ready'){if(balls>0&&balls%6===0){say('Over complete! Score '+matchRuns+'/'+matchWickets);resetBall();}bowl();}};
+$('grow').onclick=()=>{if(age<60){age++;hud();updateAuctionButton();say('Happy birthday! Age '+age+' — '+stage());if(age===18&&!auctionDone)say('You are 18! The IPL auction is now unlocked.');}else say('You have reached age 60. What a career!')};
+$('careerMode').onclick=()=>{$('modeScreen').style.display='none';$('playerScreen').style.display='block';};
+let auctionDone=false, currentBid=20, bidCount=0;
+$('start').onclick=()=>{careerName=$('playerName').value.trim()||'Player';gender=$('gender').value;role=$('role').value;$('overlay').style.display='none';$('hud').style.display='flex';say('Welcome '+careerName+'! Your cricket story starts at age 5.');hud();resetBall();};
+function updateAuctionButton(){const b=$('auctionBtn');if(age>=18&&!auctionDone){b.disabled=false;b.textContent='🔨 ENTER IPL AUCTION';}else if(auctionDone){b.disabled=true;b.textContent='✅ IPL AUCTION COMPLETED';}else{b.disabled=true;b.textContent='🔒 IPL AUCTION (UNLOCKS AT 18)';}}
+$('auctionBtn').onclick=()=>{if(age<18||auctionDone)return;currentBid=20;bidCount=0;$('bidValue').textContent='₹'+currentBid+' lakh';$('auctionIntro').textContent=careerName+' is in the IPL auction pool!';$('auctionResult').textContent='Choose a team and raise your bid.';$('auctionOverlay').style.display='flex';};
+$('raiseBid').onclick=()=>{currentBid+=20;bidCount++;$('bidValue').textContent='₹'+currentBid+' lakh';$('auctionResult').textContent='Bidding is heating up! '+$('teamPick').value+' is considering your player.';};
+$('finishAuction').onclick=()=>{auctionDone=true;$('auctionOverlay').style.display='none';$('auctionBtn').textContent='✅ IPL AUCTION COMPLETED';$('auctionBtn').disabled=true;const team=$('teamPick').value;coins+=currentBid*10000;fans+=500; say('SOLD! '+careerName+' joins '+team+' for ₹'+currentBid+' lakh!');$('hint').textContent='Congratulations! You have been selected in the IPL auction.';};
+function animate(){requestAnimationFrame(animate);const now=performance.now()/1000;
+ if(phase==='bowling'){ballT+=.016;const t=Math.min(1,ballT/ballSpeed);ball.position.set(Math.sin(t*Math.PI)*.3,1.05+Math.sin(t*Math.PI)*.9, -8+14*t);shadow.position.set(ball.position.x,.04,ball.position.z);shadow.scale.setScalar(.7+t*.6);if(t>=1&&!shotTaken){shotTaken=true;phase='result';balls++;hud();say('You missed it! Dot ball.');$('next').disabled=false;}}
+ if(ball.userData.flight){let f=ball.userData.flight;f.t+=.016;let t=Math.min(1,f.t/f.duration);if(f.kind==='six'||f.kind==='four'){ball.position.x=Math.sin(t*3)*2;ball.position.z=5.8-t*(f.kind==='six'?29:18);ball.position.y=1+Math.sin(t*Math.PI)* (f.kind==='six'?9:5);}else if(f.kind==='out'){ball.position.x=3*t;ball.position.z=5.8-t*3;ball.position.y=1+Math.sin(t*Math.PI)*2;}else{ball.position.z=5.8-t*3;ball.position.x=t*.7;}if(t>=1){ball.userData.flight=null;resetBall();}}
+ batter.rotation.y=Math.sin(now*1.2)*.025;if(phase==='bowling')bowler.rotation.x=Math.sin(now*8)*.12;
+ renderer.render(scene,camera)}
+animate();$('loading').style.display='none';
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>
