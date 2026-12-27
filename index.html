@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Moonlit Hearts 3D — Adventure</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10172a;color:#fff;font-family:Arial,sans-serif}
+#game{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+.panel{background:#10182bd9;border:1px solid #d7c18b;border-radius:14px;backdrop-filter:blur(8px);padding:12px 15px;box-shadow:0 8px 28px #0005}
+#quest{position:absolute;top:14px;left:14px;width:min(330px,calc(100vw - 28px))}
+#quest b{color:#f6dba2;font-size:14px;letter-spacing:1px}#quest div{font-size:13px;line-height:1.45;margin-top:6px;color:#e8e9f5}
+#bond{position:absolute;right:14px;top:14px;width:220px;text-align:right;font-size:13px}
+#bond strong{color:#ffc6e1}#bond .bar{height:8px;background:#47334b;border-radius:10px;margin-top:8px;overflow:hidden}#bond .fill{height:100%;width:20%;background:linear-gradient(90deg,#d86ca6,#ffd2e8)}
+#hint{position:absolute;left:50%;top:18px;transform:translateX(-50%);font-size:12px;color:#f8edcf;text-shadow:0 2px 4px #000;text-align:center;white-space:nowrap}
+#talk{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);pointer-events:auto;border:1px solid #f4dba5;border-radius:24px;padding:13px 24px;background:linear-gradient(110deg,#7654a7,#bd78a4);color:#fff;font-weight:bold;font-size:15px;display:none}
+#dialog{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);width:min(680px,calc(100vw - 28px));display:none;pointer-events:auto}
+#dialog strong{color:#f6dba2;font-size:18px}#dialog p{font-size:15px;line-height:1.5;margin:8px 0 12px}
+.choices{display:flex;gap:8px;flex-wrap:wrap}.choices button,.start button{border:1px solid #f2d49b;border-radius:20px;padding:10px 15px;background:#805eaa;color:white;font-weight:bold}
+#start{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#0c1328cc,#080c19ed);z-index:5}
+.start{width:min(560px,92vw);padding:28px;text-align:center;border:1px solid #e1c78e;border-radius:20px;background:linear-gradient(145deg,#293657,#17172f);box-shadow:0 0 60px #9b7bcb66}
+.start h1{font: bold clamp(28px,6vw,46px) Georgia,serif;color:#f6dba2;margin:0 0 10px}.start p{line-height:1.5;color:#e6e6f4;font-size:14px}
+#mobile{position:fixed;bottom:18px;left:16px;width:130px;height:130px;display:none;pointer-events:auto;touch-action:none}
+#joyBase{position:absolute;inset:0;border-radius:50%;background:#10182b88;border:1px solid #ffffff55}
+#joy{position:absolute;width:48px;height:48px;left:41px;top:41px;border-radius:50%;background:#e4d4ffbb;border:1px solid #fff}
+#actionBtns{position:fixed;bottom:24px;right:18px;display:none;gap:10px;pointer-events:auto}
+#actionBtns button{width:64px;height:64px;border-radius:50%;border:1px solid #f3dba5;background:#7654aacc;color:#fff;font-weight:bold}
+@media(pointer:coarse){#mobile,#actionBtns{display:block}#hint{top:auto;bottom:165px;white-space:normal;width:95%}#talk{bottom:165px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud">
+ <div id="quest" class="panel"><b>MOONLIT VALE · QUEST</b><div id="questText">Find Lyra near the fountain and speak with her.</div></div>
+ <div id="bond" class="panel">LYRA <strong>♥ <span id="bondNum">20</span></strong><div class="bar"><div class="fill" id="bondFill"></div></div></div>
+ <div id="hint">WASD / Arrow keys to move · E to talk · Mouse drag to look</div>
+ <div id="dialog" class="panel"><strong id="speaker">Lyra</strong><p id="words"></p><div class="choices" id="choices"></div></div>
+ <button id="talk">TALK · E</button>
+</div>
+<div id="mobile"><div id="joyBase"></div><div id="joy"></div></div>
+<div id="actionBtns"><button id="talkTouch">TALK</button></div>
+<div id="start"><div class="start"><h1>MOONLIT HEARTS 3D</h1><p>A third-person fantasy adventure. Explore a moonlit garden, meet Lyra, complete a small quest, and build a bond through kind story choices.</p><p><b>Desktop:</b> WASD / arrows to move · drag mouse to rotate camera · E to interact<br><b>Mobile:</b> use the joystick and Talk button</p><button id="begin">START ADVENTURE</button></div></div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+const mount=document.getElementById('game');
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x9bb4d3); scene.fog=new THREE.Fog(0x9bb4d3,35,105);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,250);
+const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xddeaff,0x40513e,2.0));
+const sun=new THREE.DirectionalLight(0xffe7c4,3.2);sun.position.set(-18,32,14);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-45;sun.shadow.camera.right=45;sun.shadow.camera.top=45;sun.shadow.camera.bottom=-45;scene.add(sun);
+const fill=new THREE.DirectionalLight(0x9db7ff,1.1);fill.position.set(20,12,-20);scene.add(fill);
+const mat=(color,rough=.8,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
+const groundMat=mat(0x54765d),pathMat=mat(0xb9a78d),stoneMat=mat(0x788493),woodMat=mat(0x634a3b),leafMat=mat(0x315b4b),leaf2=mat(0x47785b),cream=mat(0xf1e4d1),purple=mat(0x77649c),skin=mat(0xe8bd9e),hair=mat(0x47394d),gold=mat(0xe8c77e,.35,.5);
+function box(w,h,d,m,x,y,z,parent=scene){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function sphere(r,m,x,y,z,parent=scene,sx=1,sy=1,sz=1){let o=new THREE.Mesh(new THREE.SphereGeometry(r,24,16),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;parent.add(o);return o}
+function cylinder(rt,rb,h,m,x,y,z,parent=scene){let o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,16),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(180,180),groundMat);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+// winding stone walkway
+const path=new THREE.Mesh(new THREE.PlaneGeometry(8,70),pathMat);path.rotation.x=-Math.PI/2;path.position.set(0,.025,8);path.receiveShadow=true;scene.add(path);
+// garden border stones
+for(let i=0;i<34;i++){let z=-27+i*2;for(let side of [-1,1]){let s=box(.7,.35,.9,stoneMat,side*4.5,.16,z);s.rotation.y=(i%3)*.15;}}
+function tree(x,z,s=1){let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);cylinder(.25*s,.38*s,2.3*s,woodMat,0,1.15*s,0,g);for(let i=0;i<3;i++){let crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.45*s-i*.12,1),i%2?leafMat:leaf2);crown.position.set(0,(2.2+i*.72)*s,0);crown.castShadow=true;g.add(crown);}}
+for(let i=0;i<42;i++){let x=(Math.random()-.5)*66,z=(Math.random()-.5)*72;if(Math.abs(x)>7||z<-28||z>35)tree(x,z,.7+Math.random()*.65);}
+function flower(x,z,color){let stem=cylinder(.025,.035,.5,leafMat,x,.25,z);sphere(.12,mat(color),x,.53,z,scene,.8,.65,.8);for(let i=0;i<5;i++){let a=i*Math.PI*2/5;sphere(.08,mat(color),x+Math.cos(a)*.12,.53,z+Math.sin(a)*.12,scene,1,.65,1);}}
+for(let i=0;i<70;i++)flower((Math.random()-.5)*35,(Math.random()-.5)*50,[0xffc7dc,0xffe6a3,0xcfc3ff][i%3]);
+// fountain
+cylinder(2.5,2.8,.55,stoneMat,0,.28,-13);cylinder(1.7,1.9,.4,mat(0x9caaba),0,.72,-13);cylinder(.22,.35,1.8,stoneMat,0,1.7,-13);sphere(1.05,mat(0x86b8d0,.25,.2),0,2.5,-13,scene,1,.16,1);for(let i=0;i<8;i++){let a=i*Math.PI/4;sphere(.14,gold,Math.cos(a)*2.2,.7,-13+Math.sin(a)*2.2);}
+// small cottage
+box(9,5,7,cream,-17,2.5,-17);let roof=new THREE.Mesh(new THREE.ConeGeometry(7.2,4.5,4),mat(0x65516f));roof.position.set(-17,7,-17);roof.rotation.y=Math.PI/4;roof.castShadow=true;scene.add(roof);box(1.5,2.8,.25,woodMat,-17,1.4,-13.45);for(let x of [-19.5,-14.5]){box(1.25,1.5,.2,mat(0x7ea4b7,.3),x,3,-13.35);}
+// moon shrine arch
+for(let x of [13,19])cylinder(.25,.35,5,stoneMat,x,2.5,-18);let arch=new THREE.Mesh(new THREE.TorusGeometry(3, .24, 12, 40, Math.PI),gold);arch.position.set(16,4.8,-18);arch.rotation.z=Math.PI;scene.add(arch);sphere(.55,mat(0x9dcaff,.2,.4),16,4.6,-18);
+// character builder, stylized 3D human-like
+function makeCharacter(type,x,z){
+ const root=new THREE.Group();root.position.set(x,0,z);scene.add(root);
+ const isLyra=type==='lyra',coat=isLyra?purple:mat(0x43516e),hairM=isLyra?mat(0xdbc9ef):mat(0x302b3c),skinM=skin;
+ const torso=box(.85,1.25,.48,coat,0,1.55,0,root);
+ sphere(.38,skinM,0,2.42,0,root,1,1.12,.9);
+ // hair cap and locks
+ sphere(.405,hairM,0,2.65,-.015,root,1, .62,1);
+ sphere(.15,hairM,-.32,2.42,.08,root,.8,1.5,.8);sphere(.15,hairM,.32,2.42,.08,root,.8,1.5,.8);
+ // eyes
+ for(let side of [-1,1])sphere(.045,mat(0x392b43),side*.13,2.43,.345,root,1,.8,.5);
+ // arms
+ let arms=[];for(let side of [-1,1]){let a=box(.22,.95,.24,coat,side*.58,1.58,0,root);a.rotation.z=side*-.12;arms.push(a);}
+ // legs
+ let legs=[];for(let side of [-1,1])legs.push(box(.28,.9,.32,mat(0x3b354d),side*.23,.45,0,root));
+ if(isLyra){
+  // feather-like wings
+  for(let side of [-1,1]){let wing=sphere(.22,cream,side*.68,1.95,-.12,root,1,2.3,.42);wing.rotation.z=side*-.45;}
+  // halo
+  let halo=new THREE.Mesh(new THREE.TorusGeometry(.38,.035,8,32),gold);halo.position.y=3.15;halo.rotation.x=Math.PI/2;root.add(halo);
+ }
+ return {root,arms,legs};
+}
+const hero=makeCharacter('hero',0,10),lyra=makeCharacter('lyra',2,-5);
+function label(text,x,y,z){let cv=document.createElement('canvas');cv.width=512;cv.height=96;let ct=cv.getContext('2d');ct.font='bold 48px Arial';ct.textAlign='center';ct.fillStyle='#fff';ct.shadowColor='#172039';ct.shadowBlur=10;ct.fillText(text,256,62);let tex=new THREE.CanvasTexture(cv);let spr=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));spr.scale.set(4, .75,1);spr.position.set(x,y,z);scene.add(spr);return spr;}
+const lyraLabel=label('LYRA · Moon Guardian',2,4.1,-5);
+const heroLabel=label('TRAVELLER',0,3.1,10);
+let bond=20,quest=0,dialogOpen=false,nearLyra=false,started=false,walk=0,yaw=0,camDist=8;
+const keys={};let joy={x:0,y:0};
+const questText=document.getElementById('questText'),bondNum=document.getElementById('bondNum'),bondFill=document.getElementById('bondFill'),talkBtn=document.getElementById('talk');
+function updateBond(n){bond=Math.max(0,Math.min(100,bond+n));bondNum.textContent=bond;bondFill.style.width=bond+'%';}
+function setQuest(t){questText.textContent=t;}
+function showDialog(title,text,opts){dialogOpen=true;document.getElementById('speaker').textContent=title;document.getElementById('words').textContent=text;let c=document.getElementById('choices');c.innerHTML='';opts.forEach(o=>{let b=document.createElement('button');b.textContent=o.label;b.onclick=()=>{o.fn();hideDialog()};c.appendChild(b)});document.getElementById('dialog').style.display='block';talkBtn.style.display='none';}
+function hideDialog(){dialogOpen=false;document.getElementById('dialog').style.display='none';}
+function interact(){if(!nearLyra||dialogOpen)return;if(quest===0){showDialog('Lyra · Moon Guardian','Oh! A visitor. The fountain has lost its starlight. Would you help me find the glowing crystal by the old cottage?',[
+ {label:'“Of course. We can do it together.”',fn:()=>{updateBond(12);quest=1;setQuest('Find the glowing crystal beside the cottage, then return to Lyra.');}},
+ {label:'“Tell me why it matters first.”',fn:()=>{updateBond(6);quest=1;setQuest('Lyra told you the fountain protects the garden. Find the crystal beside the cottage.');}}
+]);}else if(quest===1){if(hero.root.position.distanceTo(new THREE.Vector3(-17,0,-12))<6){quest=2;updateBond(8);setQuest('Return to Lyra at the fountain.');showDialog('Lyra','You found it! The fountain can shine again. Thank you for keeping your promise.',[{label:'“I’m happy I could help.”',fn:()=>{updateBond(10);quest=3;setQuest('Quest complete! Explore the garden and talk with Lyra again.');}}]);}else showDialog('Lyra','The crystal should be near the little cottage. Look for its soft blue glow.',[{label:'“I’ll look for it.”',fn:()=>{}}]);}else{showDialog('Lyra','The garden feels brighter now. I like having a kind friend to share the quiet evenings with.',[{label:'“I enjoy spending time here.”',fn:()=>{updateBond(3);setQuest('Your bond with Lyra is '+bond+'/100. Keep exploring!');}},{label:'“Let’s explore the garden.”',fn:()=>{}}]);}}
+function crystal(){let geo=new THREE.OctahedronGeometry(.7,1),m=new THREE.MeshStandardMaterial({color:0x8edaff,emissive:0x367bce,emissiveIntensity:1.8,metalness:.25,roughness:.2});let o=new THREE.Mesh(geo,m);o.position.set(-17,1.2,-11.8);o.castShadow=true;scene.add(o);return o;}
+const starCrystal=crystal();let crystalTaken=false;
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}addEventListener('resize',resize);
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact();});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let dragging=false,lastX=0;renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointerup',()=>dragging=false);renderer.domElement.addEventListener('pointermove',e=>{if(dragging){yaw-=(e.clientX-lastX)*.006;lastX=e.clientX}});
+document.getElementById('begin').onclick=()=>{started=true;document.getElementById('start').style.display='none';};
+talkBtn.onclick=interact;document.getElementById('talkTouch').onclick=interact;
+// touch joystick
+const joyEl=document.getElementById('mobile'),knob=document.getElementById('joy');let joyOn=false;
+joyEl.addEventListener('pointerdown',e=>{joyOn=true;joyEl.setPointerCapture(e.pointerId);moveJoy(e)});joyEl.addEventListener('pointermove',e=>{if(joyOn)moveJoy(e)});joyEl.addEventListener('pointerup',()=>{joyOn=false;joy.x=joy.y=0;knob.style.transform='translate(0,0)'});joyEl.addEventListener('pointercancel',()=>{joyOn=false;joy.x=joy.y=0;knob.style.transform='translate(0,0)'});
+function moveJoy(e){let r=joyEl.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),max=42;if(len>max){dx=dx/len*max;dy=dy/len*max}joy.x=dx/max;joy.y=dy/max;knob.style.transform=`translate(${dx}px,${dy}px)`;}
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);
+ if(started&&!dialogOpen){
+  let forward=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y;
+  let side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;
+  let v=new THREE.Vector3(side,0,-forward);if(v.length()>1)v.normalize();
+  if(v.length()>.05){let angle=Math.atan2(v.x,v.z);let dir=angle+yaw;hero.root.position.x+=Math.sin(dir)*5.5*dt;hero.root.position.z+=Math.cos(dir)*5.5*dt;hero.root.rotation.y=dir+Math.PI;walk+=dt*10;hero.legs[0].rotation.x=Math.sin(walk)*.55;hero.legs[1].rotation.x=-Math.sin(walk)*.55;hero.arms[0].rotation.x=-Math.sin(walk)*.35;hero.arms[1].rotation.x=Math.sin(walk)*.35;}else{hero.legs.forEach(l=>l.rotation.x*=.75);hero.arms.forEach(a=>a.rotation.x*=.75);}
+  hero.root.position.x=THREE.MathUtils.clamp(hero.root.position.x,-32,32);hero.root.position.z=THREE.MathUtils.clamp(hero.root.position.z,-32,32);
+  nearLyra=hero.root.position.distanceTo(lyra.root.position)<5.2;talkBtn.style.display=nearLyra?'block':'none';
+  if(quest===1&&!crystalTaken&&hero.root.position.distanceTo(new THREE.Vector3(-17,0,-12))<2.5){crystalTaken=true;scene.remove(starCrystal);setQuest('Crystal found! Return to Lyra at the fountain.');}
+ }
+ // crystal float
+ if(!crystalTaken){starCrystal.rotation.y+=dt*1.3;starCrystal.position.y=1.2+Math.sin(performance.now()*.002)*.22;}
+ // character idle motion
+ lyra.root.position.y=Math.sin(performance.now()*.0015)*.035;hero.root.position.y=Math.abs(Math.sin(walk))*((keys.w||keys.a||keys.s||keys.d)?0.045:0);
+ // camera follow
+ let p=hero.root.position;let targetYaw=yaw;let camOffset=new THREE.Vector3(Math.sin(targetYaw)*8,5.2,Math.cos(targetYaw)*8);camera.position.lerp(new THREE.Vector3(p.x+camOffset.x,p.y+camOffset.y,p.z+camOffset.z),.09);camera.lookAt(p.x,p.y+1.5,p.z-1);
+ // labels follow
+ lyraLabel.position.set(lyra.root.position.x,4.2,lyra.root.position.z);heroLabel.position.set(p.x,3.3,p.z);
+ renderer.render(scene,camera);
+}
+animate();
+</script>
+</body>
+</html>
